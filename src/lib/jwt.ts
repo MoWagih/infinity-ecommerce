@@ -14,3 +14,15 @@ export function verifyToken(token: string) {
     role: string;
   };
 }
+
+import { NextRequest } from "next/server";
+
+export function getTokenFromRequest(req: NextRequest): string | null {
+  // من الـ Authorization Header
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.split(" ")[1];
+  }
+  // من الـ Cookie كـ fallback
+  return req.cookies.get("token")?.value ?? null;
+}

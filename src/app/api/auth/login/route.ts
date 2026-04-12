@@ -15,7 +15,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Find user
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       return NextResponse.json(
@@ -24,7 +23,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check password
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
       return NextResponse.json(
@@ -33,11 +31,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Sign token
     const token = signToken({ id: user.id, email: user.email, role: user.role });
 
     const res = NextResponse.json({
       message: "تم تسجيل الدخول بنجاح",
+      token, // ← هنا
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
 
