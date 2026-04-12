@@ -1,133 +1,176 @@
+// Navbar.tsx
 "use client";
-
 import { useState } from "react";
-import Link from "next/link";
-import { ShoppingBag, Menu, X, Infinity } from "lucide-react";
+import { Search, Heart, ShoppingCart, User, Menu, X } from "lucide-react";
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface CartItem {
+  id: number;
+  name: string;
+  size: string;
+  price: number;
+}
+
+const navItems: NavItem[] = [
+  { label: "رجال", href: "/men" },
+  { label: "نساء", href: "/women" },
+  { label: "أطفال", href: "/kids" },
+  { label: "تخفيضات", href: "/sale" },
+  { label: "جديد", href: "/new" },
+];
+
+const mockCartItems: CartItem[] = [
+  { id: 1, name: "حذاء رياضي", size: "مقاس 42", price: 299 },
+  { id: 2, name: "تيشرت كاجوال", size: "لون أبيض - L", price: 149 },
+];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState<string>("رجال");
+  const [cartOpen, setCartOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [wishlistItems, setWishlistItems] = useState<Set<number>>(new Set());
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const cartTotal = mockCartItems.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <nav className="w-full sticky top-0 z-50 bg-[#080c14] border-b border-[#00d2ff]/10 font-sans">
-      {/* Desktop */}
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center h-16 gap-4">
 
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-bold text-[17px] tracking-wide text-white">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#00d2ff] to-[#0066ff] flex items-center justify-center text-sm font-bold">
-            ∞
+          {/* Logo */}
+          <div className="flex items-center gap-2 font-medium text-lg min-w-[100px]">
+            <div className="w-7 h-7 bg-[#1a1a2e] rounded-md flex items-center justify-center">
+              <span className="text-white text-xs">A</span>
+            </div>
+            Apex
           </div>
-          My<span className="text-[#00d2ff]">Store</span>
-        </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-1">
-          {[
-            { href: "/", label: "Home", active: true },
-            { href: "/products", label: "Products" },
-            { href: "/categories", label: "Categories" },
-            { href: "/about", label: "About" },
-          ].map(({ href, label, active }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`relative px-4 py-1.5 rounded-md text-sm font-medium transition-colors
-                ${active
-                  ? "text-white after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:w-4 after:h-0.5 after:bg-[#00d2ff] after:rounded-full"
-                  : "text-white/60 hover:text-white hover:bg-[#00d2ff]/5"
+          {/* Desktop Nav */}
+          <div className="hidden md:flex gap-1 flex-1 items-center">
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                onClick={() => setActiveNav(item.label)}
+                className={`px-3 py-1.5 rounded-md text-sm transition-colors ${
+                  activeNav === item.label
+                    ? "bg-[#1a1a2e] text-white"
+                    : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
                 }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search */}
+          <div className="hidden md:flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 w-56">
+            <Search className="w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="ابحث عن منتج..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-transparent text-sm outline-none w-full text-right placeholder-gray-400"
+              dir="rtl"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-1 mr-auto">
+
+            {/* Wishlist */}
+            <button
+              onClick={() => {
+                const next = new Set(wishlistItems);
+                next.has(1) ? next.delete(1) : next.add(1);
+                setWishlistItems(next);
+              }}
+              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors"
             >
-              {label}
-            </Link>
-          ))}
-        </div>
+              <Heart
+                className={`w-5 h-5 transition-colors ${
+                  wishlistItems.has(1) ? "fill-red-500 stroke-red-500" : "stroke-gray-500"
+                }`}
+              />
+            </button>
 
-        {/* Desktop Right */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/cart"
-            className="flex items-center gap-1.5 text-white/60 hover:text-white text-sm px-3 py-1.5 rounded-md transition-colors"
-          >
-            <ShoppingBag size={15} />
-            Cart
-          </Link>
+            {/* Cart */}
+            <div className="relative">
+              <button
+                onClick={() => setCartOpen(!cartOpen)}
+                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-50 transition-colors relative"
+              >
+                <ShoppingCart className="w-5 h-5 stroke-gray-500" />
+                {mockCartItems.length > 0 && (
+                  <span className="absolute top-1 right-1 bg-red-500 text-white text-[10px] font-medium min-w-[16px] h-4 rounded-full flex items-center justify-center">
+                    {mockCartItems.length}
+                  </span>
+                )}
+              </button>
 
-          <div className="w-px h-5 bg-white/10" />
-
-          <Link
-            href="/login"
-            className="text-sm font-medium text-white/70 hover:text-white border border-white/15 hover:border-[#00d2ff]/40 hover:bg-[#00d2ff]/5 px-4 py-1.5 rounded-lg transition-all"
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/signup"
-            className="text-sm font-semibold text-black bg-[#00d2ff] hover:bg-[#33dcff] px-4 py-2 rounded-lg transition-all hover:-translate-y-px"
-          >
-            Get Started
-          </Link>
-        </div>
-
-        {/* Mobile Toggle */}
-        <div className="md:hidden flex items-center gap-3">
-          <Link href="/cart" className="text-white/60 hover:text-white transition-colors">
-            <ShoppingBag size={18} />
-          </Link>
-          <button
-            onClick={() => setOpen(!open)}
-            className="text-white/70 hover:text-white transition-colors p-1"
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {open && (
-        <div className="md:hidden bg-[#080c14] border-t border-[#00d2ff]/8 px-4 pb-4 pt-3 flex flex-col gap-1">
-          {[
-            { href: "/", label: "Home", active: true },
-            { href: "/products", label: "Products" },
-            { href: "/categories", label: "Categories" },
-            { href: "/about", label: "About" },
-          ].map(({ href, label, active }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              className={`px-3 py-2.5 rounded-lg text-sm transition-colors flex items-center justify-between
-                ${active ? "bg-[#00d2ff]/7 text-white" : "text-white/60 hover:text-white"}`}
-            >
-              {label}
-              {active && (
-                <span className="text-[10px] font-semibold bg-[#00d2ff]/15 text-[#00d2ff] px-2 py-0.5 rounded">
-                  Active
-                </span>
+              {/* Cart Dropdown */}
+              {cartOpen && (
+                <div className="absolute left-0 top-12 w-80 bg-white border border-gray-100 rounded-xl shadow-sm p-4 z-50" dir="rtl">
+                  <p className="text-sm font-medium mb-3">
+                    سلة التسوق ({mockCartItems.length} منتجات)
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    {mockCartItems.map((item) => (
+                      <div key={item.id} className="flex items-center gap-3 p-2.5 bg-gray-50 rounded-lg">
+                        <div className="w-10 h-10 bg-gray-200 rounded-md" />
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{item.name}</p>
+                          <p className="text-xs text-gray-400">{item.size}</p>
+                        </div>
+                        <span className="text-sm font-medium">{item.price} ج</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                    <span className="text-sm font-medium">الإجمالي: {cartTotal} ج</span>
+                    <button className="px-4 py-2 bg-[#1a1a2e] text-white text-sm rounded-lg hover:opacity-90">
+                      إتمام الشراء
+                    </button>
+                  </div>
+                </div>
               )}
-            </Link>
-          ))}
+            </div>
 
-          <div className="h-px bg-white/7 my-2" />
+            {/* User */}
+            <button className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors">
+              <User className="w-5 h-5 stroke-gray-500" />
+            </button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="text-center text-sm font-medium text-white/70 border border-white/15 hover:border-[#00d2ff]/40 py-2.5 rounded-lg transition-all"
+            {/* Mobile Menu Toggle */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 hover:bg-gray-50"
             >
-              Login
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setOpen(false)}
-              className="text-center text-sm font-semibold text-black bg-[#00d2ff] hover:bg-[#33dcff] py-2.5 rounded-lg transition-all"
-            >
-              Get Started
-            </Link>
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
-      )}
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-gray-100 py-3" dir="rtl">
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                onClick={() => { setActiveNav(item.label); setMobileMenuOpen(false); }}
+                className="w-full text-right px-3 py-2.5 rounded-lg text-sm hover:bg-gray-50 text-gray-700"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </nav>
   );
 }

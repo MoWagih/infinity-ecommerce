@@ -1,17 +1,12 @@
-import Navbar from "@/components/Navbar"
-import { Inter } from "next/font/google";
-import { cn } from "@/lib/utils";
-
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
-
+import Navbar from "@/components/Navbar";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable)}>
+    <html lang="en">
       <body>
         <Navbar />
 
-        <button >Login</button>
+        <button className="...">Login</button>
 
         <main className="p-6">
           {children}
